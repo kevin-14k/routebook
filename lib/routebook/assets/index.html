@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routebook</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f12;
+    --bg2: #13161b;
+    --bg3: #1a1e25;
+    --bg4: #21262f;
+    --border: #2a303c;
+    --border2: #363d4a;
+    --text: #e8ecf2;
+    --text2: #8892a4;
+    --text3: #545f72;
+    --accent: #4ade80;
+    --accent-dim: #1a3d28;
+    --red: #f87171;
+    --red-dim: #3d1a1a;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --cyan: #22d3ee;
+    --orange: #fb923c;
+  }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 48px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--text2); font-weight: 400; }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .env-select {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 0 10px;
+    height: 30px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 11px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .env-select option { background: var(--bg4); color: var(--text); }
+
+  .env-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    font-weight: 600;
+  }
+
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .sidebar {
+    width: 280px;
+    border-right: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-tab {
+    flex: 1;
+    padding: 10px 12px;
+    text-align: center;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .sidebar-tab:hover { color: var(--text2); }
+  .sidebar-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .sidebar-content::-webkit-scrollbar { width: 4px; }
+  .sidebar-content::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .collection-group {
+    margin-bottom: 4px;
+  }
+
+  .collection-header {
+    padding: 6px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--text2);
+    transition: background 0.15s;
+    user-select: none;
+  }
+
+  .collection-header:hover { background: var(--bg3); }
+
+  .collection-arrow {
+    font-size: 8px;
+    transition: transform 0.15s;
+    color: var(--text3);
+    width: 12px;
+    text-align: center;
+  }
+
+  .collection-arrow.open { transform: rotate(90deg); }
+
+  .collection-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .collection-count {
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  .collection-endpoints {
+    display: none;
+    padding-left: 12px;
+  }
+
+  .collection-endpoints.open { display: block; }
+
+  .endpoint-item {
+    padding: 5px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 4px;
+    transition: background 0.15s;
+    margin-bottom: 1px;
+  }
+
+  .endpoint-item:hover { background: var(--bg3); }
+  .endpoint-item.active { background: var(--bg4); }
+
+  .endpoint-method {
+    font-size: 9px;
+    font-weight: 600;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .endpoint-name {
+    font-size: 11px;
+    color: var(--text2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .search-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    outline: none;
+    width: 100%;
+    margin-bottom: 8px;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--border2); }
+  .search-input::placeholder { color: var(--text3); }
+
+  .history-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+  }
+
+  .history-item:hover { background: var(--bg3); border-color: var(--border); }
+
+  .history-url {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text2);
+    font-size: 11px;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s, background 0.15s;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .icon-btn:hover { color: var(--text); background: var(--bg3); }
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .request-bar {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .method-select {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 0 12px;
+    height: 38px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    min-width: 90px;
+    text-align: center;
+  }
+
+  .method-select:focus { border-color: var(--accent); }
+  .method-select option { background: var(--bg4); color: var(--text); }
+
+  .url-input {
+    flex: 1;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 0 14px;
+    height: 38px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .url-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.08);
+  }
+
+  .url-input::placeholder { color: var(--text3); }
+
+  .send-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    padding: 0 20px;
+    height: 38px;
+    color: #0d0f12;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.3px;
+  }
+
+  .send-btn:hover { opacity: 0.9; }
+  .send-btn:active { transform: scale(0.98); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .panels {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-divider {
+    width: 1px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 0 16px;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: 'Syne', sans-serif;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .tab-content::-webkit-scrollbar { width: 4px; }
+  .tab-content::-webkit-scrollbar-track { background: transparent; }
+  .tab-content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .kv-editor { display: flex; flex-direction: column; gap: 6px; }
+
+  .kv-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .kv-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .kv-input:focus { border-color: var(--border2); }
+  .kv-input::placeholder { color: var(--text3); }
+
+  .kv-remove {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .kv-remove:hover { color: var(--red); }
+
+  .add-row-btn {
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 5px;
+    padding: 7px 12px;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    text-align: left;
+    margin-top: 4px;
+  }
+
+  .add-row-btn:hover { border-color: var(--border2); color: var(--text2); }
+
+  .body-editor {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+    transition: border-color 0.15s;
+    tab-size: 2;
+  }
+
+  .body-editor:focus { border-color: var(--border2); }
+  .body-editor::placeholder { color: var(--text3); }
+
+  .body-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .body-type-select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .response-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .status-badge {
+    font-weight: 600;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .status-2xx { background: var(--accent-dim); color: var(--accent); }
+  .status-3xx { background: #1a2d3d; color: var(--blue); }
+  .status-4xx { background: var(--red-dim); color: var(--red); }
+  .status-5xx { background: #3d2a1a; color: var(--orange); }
+
+  .meta-item {
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .meta-item strong { color: var(--text2); }
+
+  .response-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .response-body::-webkit-scrollbar { width: 4px; }
+  .response-body::-webkit-scrollbar-track { background: transparent; }
+  .response-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  pre {
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .json-key { color: var(--blue); }
+  .json-string { color: var(--accent); }
+  .json-number { color: var(--purple); }
+  .json-bool { color: var(--orange); }
+  .json-null { color: var(--text3); }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text3);
+    gap: 12px;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .empty-icon { font-size: 40px; opacity: 0.3; }
+  .empty-state p { font-size: 12px; line-height: 1.6; max-width: 240px; }
+
+  .loading-bar {
+    height: 2px;
+    background: var(--accent);
+    width: 0;
+    transition: width 0.3s;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+  }
+
+  .loading-bar.active {
+    animation: loading 1.2s ease-in-out infinite;
+  }
+
+  @keyframes loading {
+    0% { width: 0; left: 0; }
+    50% { width: 60%; left: 20%; }
+    100% { width: 0; left: 100%; }
+  }
+
+  .method-get { color: var(--accent); }
+  .method-post { color: var(--yellow); }
+  .method-put { color: var(--blue); }
+  .method-patch { color: var(--purple); }
+  .method-delete { color: var(--red); }
+  .method-head { color: var(--cyan); }
+
+  .response-headers-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .response-headers-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .response-headers-table td:first-child {
+    color: var(--text2);
+    font-weight: 500;
+    white-space: nowrap;
+    width: 40%;
+  }
+
+  .response-headers-table td:last-child { color: var(--text3); word-break: break-all; }
+
+  .copy-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--text); border-color: var(--border2); }
+
+  .response-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .error-state {
+    padding: 16px;
+    color: var(--red);
+    background: var(--red-dim);
+    border-radius: 6px;
+    margin: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .panel-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+  }
+
+  .var-chip {
+    display: inline-block;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 1px 6px;
+    color: var(--yellow);
+    font-size: 11px;
+    margin: 0 2px;
+  }
+
+  select option { background: #13161b; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Routebook<span>.dev</span></div>
+  <div class="header-actions">
+    <span class="env-label">Env</span>
+    <select class="env-select" id="envSelect" onchange="switchEnvironment()">
+      <option value="">-- none --</option>
+    </select>
+    <button class="icon-btn" title="Clear history" onclick="clearHistory()">&#x1f5d1;</button>
+  </div>
+</header>
+
+<div id="loadingBar" class="loading-bar"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active" onclick="switchSidebarTab('collections', this)">Collections</div>
+      <div class="sidebar-tab" onclick="switchSidebarTab('history', this)">History</div>
+    </div>
+    <div class="sidebar-content" id="collectionsPanel">
+      <input class="search-input" id="collectionSearch" placeholder="Search endpoints..." oninput="filterCollections()">
+      <div id="collectionsList">
+        <div class="empty-state" style="padding: 30px 16px; font-size: 11px;">
+          <p>Loading collections...</p>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-content" id="historyPanel" style="display:none">
+      <div id="historyList">
+        <div class="empty-state" style="padding: 30px 16px; font-size: 11px;">
+          <p>Your requests will appear here</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="request-bar">
+      <select class="method-select" id="methodSelect" onchange="updateMethodColor()">
+        <option>GET</option>
+        <option>POST</option>
+        <option>PUT</option>
+        <option>PATCH</option>
+        <option>DELETE</option>
+        <option>HEAD</option>
+        <option>OPTIONS</option>
+      </select>
+      <input
+        class="url-input"
+        id="urlInput"
+        type="text"
+        placeholder="Select an endpoint or enter URL..."
+        onkeydown="if(event.key==='Enter') sendRequest()"
+      />
+      <button class="send-btn" id="sendBtn" onclick="sendRequest()">Send</button>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="tabs" id="requestTabs">
+          <div class="tab active" onclick="switchRequestTab('headers', this)">Headers</div>
+          <div class="tab" onclick="switchRequestTab('params', this)">Params</div>
+          <div class="tab" onclick="switchRequestTab('body', this)">Body</div>
+        </div>
+
+        <div class="tab-content" id="headersTab">
+          <div class="kv-editor" id="headersEditor"></div>
+          <button class="add-row-btn" onclick="addKVRow('headersEditor')">+ Add header</button>
+        </div>
+
+        <div class="tab-content" id="paramsTab" style="display:none">
+          <div class="kv-editor" id="paramsEditor"></div>
+          <button class="add-row-btn" onclick="addKVRow('paramsEditor')">+ Add param</button>
+        </div>
+
+        <div class="tab-content" id="bodyTab" style="display:none">
+          <div class="body-toolbar">
+            <select class="body-type-select" id="bodyType">
+              <option value="json">JSON</option>
+              <option value="text">Text</option>
+            </select>
+          </div>
+          <textarea class="body-editor" id="bodyEditor" placeholder='{"key": "value"}'></textarea>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="panel">
+        <div id="responseArea">
+          <div class="empty-state">
+            <div class="empty-icon">&#x25CE;</div>
+            <p>Select an endpoint from the sidebar and hit <strong>Send</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const state = {
+  history: JSON.parse(localStorage.getItem('rq_history') || '[]'),
+  collections: [],
+  environments: {},
+  currentEnv: localStorage.getItem('rq_env') || '',
+  standaloneMode: false,
+  sending: false,
+  activeSidebarTab: 'collections',
+  activeRequestTab: 'headers'
+};
+
+async function init() {
+  addKVRow('headersEditor', 'Accept', 'application/json');
+  updateMethodColor();
+  renderHistory();
+
+  try {
+    const [colRes, envRes] = await Promise.all([
+      fetch('/api/collections'),
+      fetch('/api/environments')
+    ]);
+    state.collections = await colRes.json();
+    state.environments = await envRes.json();
+    renderCollections();
+    renderEnvironments();
+  } catch {
+    state.standaloneMode = true;
+    document.getElementById('collectionsList').innerHTML =
+      '<div class="empty-state" style="padding:30px 16px;font-size:11px;"><p>Standalone mode — no server detected</p></div>';
+  }
+}
+
+function switchSidebarTab(tab, el) {
+  state.activeSidebarTab = tab;
+  document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('collectionsPanel').style.display = tab === 'collections' ? '' : 'none';
+  document.getElementById('historyPanel').style.display = tab === 'history' ? '' : 'none';
+}
+
+function renderEnvironments() {
+  const sel = document.getElementById('envSelect');
+  sel.innerHTML = '<option value="">-- none --</option>';
+  Object.keys(state.environments).forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    if (name === state.currentEnv) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function switchEnvironment() {
+  state.currentEnv = document.getElementById('envSelect').value;
+  localStorage.setItem('rq_env', state.currentEnv);
+}
+
+function getEnvVars() {
+  if (!state.currentEnv || !state.environments[state.currentEnv]) return {};
+  return state.environments[state.currentEnv];
+}
+
+function resolveVariables(text) {
+  if (!text) return text;
+  const vars = getEnvVars();
+  return text.replace(/\{\{(\w+)\}\}/g, (match, name) => {
+    return vars[name] !== undefined ? vars[name] : match;
+  });
+}
+
+function renderCollections() {
+  const list = document.getElementById('collectionsList');
+  if (!state.collections.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:30px 16px;font-size:11px;"><p>No collections found. Run rake routebook:collect first.</p></div>';
+    return;
+  }
+
+  list.innerHTML = state.collections.map((col, ci) => {
+    const name = col.controller;
+    const eps = col.endpoints.map((ep, ei) => `
+      <div class="endpoint-item" onclick="loadEndpoint(${ci}, ${ei})" data-search="${escHtml((ep.name + ' ' + ep.method + ' ' + ep.path).toLowerCase())}">
+        <span class="endpoint-method method-${ep.method.toLowerCase()}">${ep.method}</span>
+        <span class="endpoint-name">${escHtml(ep.name)}</span>
+      </div>
+    `).join('');
+
+    return `
+      <div class="collection-group" data-search="${escHtml(name.toLowerCase())}">
+        <div class="collection-header" onclick="toggleCollection(this)">
+          <span class="collection-arrow">&#x25B6;</span>
+          <span class="collection-name">${escHtml(name)}</span>
+          <span class="collection-count">${col.endpoints.length}</span>
+        </div>
+        <div class="collection-endpoints">${eps}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleCollection(header) {
+  const arrow = header.querySelector('.collection-arrow');
+  const endpoints = header.nextElementSibling;
+  arrow.classList.toggle('open');
+  endpoints.classList.toggle('open');
+}
+
+function filterCollections() {
+  const query = document.getElementById('collectionSearch').value.toLowerCase().trim();
+  document.querySelectorAll('.collection-group').forEach(group => {
+    if (!query) {
+      group.style.display = '';
+      group.querySelectorAll('.endpoint-item').forEach(ep => ep.style.display = '');
+      return;
+    }
+    const groupMatch = group.dataset.search.includes(query);
+    let hasVisibleEndpoint = false;
+    group.querySelectorAll('.endpoint-item').forEach(ep => {
+      const match = ep.dataset.search.includes(query) || groupMatch;
+      ep.style.display = match ? '' : 'none';
+      if (match) hasVisibleEndpoint = true;
+    });
+    group.style.display = hasVisibleEndpoint ? '' : 'none';
+    if (hasVisibleEndpoint && query) {
+      group.querySelector('.collection-arrow').classList.add('open');
+      group.querySelector('.collection-endpoints').classList.add('open');
+    }
+  });
+}
+
+function loadEndpoint(colIdx, epIdx) {
+  const col = state.collections[colIdx];
+  const ep = col.endpoints[epIdx];
+
+  document.getElementById('methodSelect').value = ep.method;
+  updateMethodColor();
+
+  document.getElementById('urlInput').value = ep.url;
+
+  // Clear and populate headers
+  const headersEditor = document.getElementById('headersEditor');
+  headersEditor.innerHTML = '';
+  if (ep.headers) {
+    Object.entries(ep.headers).forEach(([k, v]) => addKVRow('headersEditor', k, v));
+  }
+  if (!ep.headers || !ep.headers['Accept']) {
+    addKVRow('headersEditor', 'Accept', 'application/json');
+  }
+
+  // Clear params
+  document.getElementById('paramsEditor').innerHTML = '';
+  addKVRow('paramsEditor');
+
+  // Set body
+  document.getElementById('bodyEditor').value = ep.body || '';
+
+  // Highlight active
+  document.querySelectorAll('.endpoint-item').forEach(el => el.classList.remove('active'));
+  const items = document.querySelectorAll('.endpoint-item');
+  let idx = 0;
+  for (let c = 0; c < colIdx; c++) idx += state.collections[c].endpoints.length;
+  idx += epIdx;
+  if (items[idx]) items[idx].classList.add('active');
+
+  // Show body tab if POST/PUT/PATCH
+  if (['POST', 'PUT', 'PATCH'].includes(ep.method)) {
+    switchRequestTab('body', document.querySelectorAll('#requestTabs .tab')[2]);
+  }
+}
+
+function updateMethodColor() {
+  const sel = document.getElementById('methodSelect');
+  const m = sel.value;
+  sel.className = 'method-select method-' + m.toLowerCase();
+}
+
+function switchRequestTab(tab, el) {
+  state.activeRequestTab = tab;
+  document.querySelectorAll('#requestTabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['headers', 'params', 'body'].forEach(t => {
+    document.getElementById(t + 'Tab').style.display = t === tab ? '' : 'none';
+  });
+}
+
+function addKVRow(editorId, key = '', value = '') {
+  const editor = document.getElementById(editorId);
+  const row = document.createElement('div');
+  row.className = 'kv-row';
+  row.innerHTML = `
+    <input class="kv-input" placeholder="Key" value="${escHtml(key)}">
+    <input class="kv-input" placeholder="Value" value="${escHtml(value)}">
+    <button class="kv-remove" onclick="this.parentElement.remove()">&#x00D7;</button>
+  `;
+  editor.appendChild(row);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getKVPairs(editorId) {
+  const rows = document.querySelectorAll('#' + editorId + ' .kv-row');
+  const result = {};
+  rows.forEach(row => {
+    const [k, v] = row.querySelectorAll('.kv-input');
+    if (k.value.trim()) result[k.value.trim()] = v.value.trim();
+  });
+  return result;
+}
+
+function buildHeaders() {
+  const headers = getKVPairs('headersEditor');
+  const method = document.getElementById('methodSelect').value;
+  if (['POST', 'PUT', 'PATCH'].includes(method) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  return headers;
+}
+
+function buildBody(method) {
+  if (!['POST', 'PUT', 'PATCH'].includes(method)) return undefined;
+  return document.getElementById('bodyEditor').value || undefined;
+}
+
+function buildUrl() {
+  let url = document.getElementById('urlInput').value.trim();
+  const params = getKVPairs('paramsEditor');
+  if (Object.keys(params).length > 0) {
+    const qs = new URLSearchParams(params).toString();
+    url += (url.includes('?') ? '&' : '?') + qs;
+  }
+  return url;
+}
+
+async function sendRequest() {
+  if (state.sending) return;
+  const rawUrl = document.getElementById('urlInput').value.trim();
+  if (!rawUrl) {
+    document.getElementById('urlInput').focus();
+    return;
+  }
+
+  state.sending = true;
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  sendBtn.textContent = '...';
+
+  const lb = document.getElementById('loadingBar');
+  lb.classList.add('active');
+
+  const method = document.getElementById('methodSelect').value;
+  let fullUrl = resolveVariables(buildUrl());
+  let headers = buildHeaders();
+  // Resolve variables in header values
+  Object.keys(headers).forEach(k => { headers[k] = resolveVariables(headers[k]); });
+  let body = buildBody(method);
+  if (body) body = resolveVariables(body);
+
+  // Check for unresolved variables
+  const unresolved = fullUrl.match(/\{\{\w+\}\}/g);
+  if (unresolved) {
+    renderError('Unresolved variables: ' + unresolved.join(', ') + '\n\nSelect an environment or fill in the values.');
+    state.sending = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send';
+    lb.classList.remove('active');
+    return;
+  }
+
+  try {
+    if (state.standaloneMode) {
+      // Direct fetch (standalone mode)
+      const start = Date.now();
+      const res = await fetch(fullUrl, { method, headers, body });
+      const elapsed = Date.now() - start;
+      const resBody = await res.text();
+      const resHeaders = {};
+      res.headers.forEach((v, k) => resHeaders[k] = v);
+      renderResponse(res.status, res.statusText, elapsed, resHeaders, resBody, fullUrl);
+      saveHistory(method, rawUrl, res.status, elapsed);
+    } else {
+      // Proxy mode
+      const res = await fetch('/api/proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method, url: fullUrl, headers, body })
+      });
+      const data = await res.json();
+      renderResponse(data.status, data.status_text, data.elapsed_ms, data.headers || {}, data.body || '', fullUrl);
+      saveHistory(method, rawUrl, data.status, data.elapsed_ms);
+    }
+  } catch (err) {
+    renderError(err.message);
+  } finally {
+    state.sending = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send';
+    lb.classList.remove('active');
+  }
+}
+
+function statusClass(code) {
+  if (code >= 500) return 'status-5xx';
+  if (code >= 400) return 'status-4xx';
+  if (code >= 300) return 'status-3xx';
+  if (code >= 200) return 'status-2xx';
+  return '';
+}
+
+function renderResponse(status, statusText, elapsed, headers, body, url) {
+  const area = document.getElementById('responseArea');
+  const ct = headers['content-type'] || '';
+  const isJson = ct.includes('json');
+
+  let formattedBody = '';
+  if (isJson) {
+    try {
+      formattedBody = syntaxHighlight(JSON.stringify(JSON.parse(body), null, 2));
+    } catch {
+      formattedBody = escHtml(body);
+    }
+  } else {
+    formattedBody = escHtml(body);
+  }
+
+  const headersRows = Object.entries(headers).map(([k, v]) =>
+    `<tr><td>${escHtml(k)}</td><td>${escHtml(v)}</td></tr>`
+  ).join('');
+
+  const bodyLen = body ? body.length : 0;
+
+  area.innerHTML = `
+    <div class="response-meta">
+      <span class="status-badge ${statusClass(status)}">${status} ${statusText || ''}</span>
+      <span class="meta-item">&#x23F1; <strong>${elapsed}ms</strong></span>
+      <span class="meta-item">&#x1F4E6; <strong>${formatBytes(bodyLen)}</strong></span>
+    </div>
+    <div class="tabs" id="responseTabs">
+      <div class="tab active" onclick="switchResponseTab('rbody', this)">Body</div>
+      <div class="tab" onclick="switchResponseTab('rheaders', this)">Headers <span style="color:var(--text3)">(${Object.keys(headers).length})</span></div>
+    </div>
+    <div class="response-toolbar">
+      <span class="panel-label" id="responseTabLabel">Response Body</span>
+      <button class="copy-btn" onclick="copyResponse()">Copy</button>
+    </div>
+    <div class="response-body" id="rbodyTab"><pre>${formattedBody}</pre></div>
+    <div class="response-body" id="rheadersTab" style="display:none">
+      <table class="response-headers-table"><tbody>${headersRows}</tbody></table>
+    </div>
+  `;
+
+  window._rawResponseBody = body;
+}
+
+function switchResponseTab(tab, el) {
+  document.querySelectorAll('#responseTabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('rbodyTab').style.display = tab === 'rbody' ? '' : 'none';
+  document.getElementById('rheadersTab').style.display = tab === 'rheaders' ? '' : 'none';
+  document.getElementById('responseTabLabel').textContent = tab === 'rbody' ? 'Response Body' : 'Response Headers';
+}
+
+function renderError(msg) {
+  document.getElementById('responseArea').innerHTML = `
+    <div class="error-state">
+      <strong>Request Failed</strong><br><br>${escHtml(msg)}<br><br>
+      <span style="color:var(--text3)">Check the URL, environment, or network connection.</span>
+    </div>
+  `;
+}
+
+function syntaxHighlight(json) {
+  return json.replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    match => {
+      let cls = 'json-number';
+      if (/^"/.test(match)) cls = /:$/.test(match) ? 'json-key' : 'json-string';
+      else if (/true|false/.test(match)) cls = 'json-bool';
+      else if (/null/.test(match)) cls = 'json-null';
+      return `<span class="${cls}">${match}</span>`;
+    }
+  );
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+function copyResponse() {
+  if (window._rawResponseBody !== undefined) {
+    navigator.clipboard.writeText(window._rawResponseBody).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500); }
+    });
+  }
+}
+
+function saveHistory(method, url, status, elapsed) {
+  state.history.unshift({ method, url, status, elapsed, ts: Date.now() });
+  if (state.history.length > 50) state.history.pop();
+  localStorage.setItem('rq_history', JSON.stringify(state.history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (state.history.length === 0) {
+    list.innerHTML = '<div class="empty-state" style="padding:30px 16px;font-size:11px;"><p>Your requests will appear here</p></div>';
+    return;
+  }
+  list.innerHTML = state.history.map((item, i) => `
+    <div class="history-item" onclick="loadHistory(${i})">
+      <span class="method-${item.method.toLowerCase()}" style="font-size:10px;font-weight:600;min-width:38px;">${item.method}</span>
+      <span class="history-url">${escHtml(item.url)}</span>
+      ${item.status ? `<span class="status-badge ${statusClass(item.status)}" style="font-size:10px;padding:2px 5px;">${item.status}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+function loadHistory(i) {
+  const item = state.history[i];
+  document.getElementById('urlInput').value = item.url;
+  document.getElementById('methodSelect').value = item.method;
+  updateMethodColor();
+}
+
+function clearHistory() {
+  state.history = [];
+  localStorage.removeItem('rq_history');
+  renderHistory();
+}
+
+init();
+</script>
+</body>
+</html>

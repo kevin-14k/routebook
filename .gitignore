@@ -1,0 +1,8 @@
+*.gem
+.bundle/
+pkg/
+tmp/
+spec/reports/
+Gemfile.lock
+.idea/
+.DS_Store
